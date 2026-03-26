@@ -9,10 +9,15 @@ super(props);
 this.state = {
 name: "Adia",
 profession: "Lead Agent",
-luckyNumber: Math.floor(Math.random() * 7) + 2,
+luckyNumber: Math.floor(Math.random() * 100) + 1,
 };
 }
 
+  generateNewNumber = () => {
+    this.setState({
+      luckyNumber: Math.floor(Math.random() * 100) + 1
+    });
+  };
 
 render() {
 return (
@@ -22,7 +27,7 @@ return (
 <p>Profession: {this.state.profession}</p>
 <p>Today the lucky number is: {this.state.luckyNumber}</p>
 
-<button onClick={this.props.handleClick}> Show Alert </button>
+<button onClick={this.generateNewNumber}> Generate New Lucky Number </button>
 </div>
 );
 }

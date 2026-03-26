@@ -1,10 +1,20 @@
-import React from "react";
+import React, {useState} from "react";
 
 function Greeting({username}) {
 
+  const [greeting, setGreeting] = useState("Welcome");
+
+  const changeGreeting = () => {
+    setGreeting("Aloha");
+  };
+
+  const today = new Date().toLocaleDateString();
+
   return (
     <div>
-      <h2>Hello, {username} and Welcome to React Assignment 2!</h2>
+      <h2>{greeting}, {username}!</h2>
+      <p>Today's date: {today}</p>
+      <button onClick={changeGreeting}>Change Greeting</button>
     </div>
   );
 }

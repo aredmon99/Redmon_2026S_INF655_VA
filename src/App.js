@@ -1,42 +1,86 @@
-import React, { useState } from "react";
-import Greeting from "./Greeting";
-import UserInfo from "./UserInfo";
-import TaskComponent from "./TaskComponent";
-import Counter from "./counter";
-import TaskForm from "./TaskForm";
+import React, { useState, useEffect } from "react";
+// Firebase imports
+import { auth, db } from "./firebase"; 
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { collection, query, where, onSnapshot, addDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
+
+import AuthForm from "./components/AuthForm"; 
+import TaskForm from "./components/TaskForm";
+import TaskComponent from "./components/TaskComponent";
+import Greeting from "./components/Greeting";
+import UserInfo from "./components/UserInfo";
+import Counter from "./components/counter";
 
 function App() {
-  const [tasks, setTasks] = useState([
-    { name: "Study", description: "Go over React notes" },
-    { name: "Read", description: "Read 10 pages" },
-    { name: "Practice Coding", description: "Work on projects" },
-    { name: "Sleep", description: "Get 8 hours" },
-    { name: "Read LOTR", description: "Again..." }
-  ]);
+  const [user, setUser] = useState(null);
+  const [tasks, setTasks] = useState([]);
 
-  function handleAlert() {
-    alert("Button was clicked!");
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      const q = query(
+        collection(db, "tasks"), 
+        where("userId", "==", user.uid) 
+      );
+
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        const taskData = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setTasks(taskData);
+      });
+      return () => unsubscribe();
+    } else {
+      setTasks([]); 
+    }
+  }, [user]);
+
+  const addTask = async (newTask) => {
+    try {
+      await addDoc(collection(db, "tasks"), {
+        userId: user.uid,
+        taskName: newTask.name, 
+        taskDescription: newTask.desc || "",
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("Error adding task:", error);
+    }
+  };
+
+  const deleteTask = async (taskId) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this task?");
+    if (confirmDelete) {
+      await deleteDoc(doc(db, "tasks", taskId));
+    }
+  };
+
+  const handleLogout = () => signOut(auth);
+
+  if (!user) {
+    return <AuthForm />;
   }
 
-
-  const addTask = (newTask) => {
-    setTasks([...tasks, newTask]);
-  };
-
-
-  const deleteTask = (index) => {
-    const confirmDelete = window.confirm("Are you sure?");
-    if (!confirmDelete) return;
-
-    const updatedTasks = tasks.filter((_, i) => i !== index);
-    setTasks(updatedTasks);
-  };
-
+  // If user is logged in, show the full dashboard
   return (
-    <div>
-      <Greeting username="Adia" />
-      <UserInfo handleClick={handleAlert} />
+    <div style={{ padding: "20px" }}>
+      <Greeting username={user.email} />
+      
+      <button onClick={handleLogout} style={{ marginTop: "10px" }}>Logout</button>
+      <hr />
+
+      <UserInfo />
       <Counter />
+      <hr />
+
+      <h3>My Tasks</h3>
       <TaskForm addTask={addTask} />
       <TaskComponent tasks={tasks} deleteTask={deleteTask} />
     </div>

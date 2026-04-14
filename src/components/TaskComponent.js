@@ -1,5 +1,4 @@
-import React, {useState} from "react";
-
+import React, { useState } from "react";
 
 function TaskComponent({ tasks, deleteTask }) {
   const [search, setSearch] = useState("");
@@ -8,12 +7,13 @@ function TaskComponent({ tasks, deleteTask }) {
     setSearch(e.target.value);
   };
 
-  const handleSort = () => {
-    tasks.sort((a, b) => a.name.localeCompare(b.name));
-  };
 
-  const filteredTasks = tasks.filter((task) =>
-    task.name.toLowerCase().includes(search.toLowerCase())
+  const sortedTasks = [...tasks].sort((a, b) => 
+    (a.taskName || "").localeCompare(b.taskName || "")
+  );
+
+  const filteredTasks = sortedTasks.filter((task) =>
+    task.taskName?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -28,17 +28,16 @@ function TaskComponent({ tasks, deleteTask }) {
       />
 
       <ul>
-        {filteredTasks.map((task, index) => (
-          <li key={index}>
-            <strong>{task.name}</strong> - {task.description}
-            <button onClick={() => deleteTask(index)}>
+        {filteredTasks.map((task) => (
+          <li key={task.id}>
+            <strong>{task.taskName}</strong> - {task.taskDescription}
+            
+            <button onClick={() => deleteTask(task.id)}>
               Delete
             </button>
           </li>
         ))}
       </ul>
-
-      <button onClick={handleSort}>Sort by Name</button>
     </div>
   );
 }

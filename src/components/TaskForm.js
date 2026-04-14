@@ -12,7 +12,10 @@ function TaskForm({ addTask }) {
       return;
     }
 
-    addTask({ name, description });
+    addTask({ 
+      name: name, 
+      desc: description 
+    });
 
     setName("");
     setDescription("");
@@ -20,6 +23,7 @@ function TaskForm({ addTask }) {
 
   return (
     <form onSubmit={handleSubmit}>
+      <h3>Create a New Task</h3>
       <input
         type="text"
         placeholder="Enter Task Name"
